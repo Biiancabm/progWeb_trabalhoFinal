@@ -1,0 +1,52 @@
+<%- include('partials/header', { title: 'Favoritos — BookFinder' }) %>
+
+<main class="main-content">
+  <div class="page-header">
+    <h1 class="page-title">♥ &nbsp;Meus Favoritos</h1>
+    <% if (favoritos.length > 0) { %>
+      <span class="fav-count"><%= favoritos.length %> livro<%= favoritos.length !== 1 ? 's' : '' %></span>
+    <% } %>
+  </div>
+
+  <% if (typeof erro !== 'undefined' && erro) { %>
+    <div class="alert alert-danger alert-error" role="alert"><%= erro %></div>
+  <% } %>
+
+  <% if (favoritos.length === 0) { %>
+    <div class="empty-state">
+      <div class="empty-icon">📭</div>
+      <h2>Nenhum favorito ainda</h2>
+      <p>Você ainda não salvou nenhum livro.<br/>Busque um livro e clique em <strong>Salvar nos Favoritos</strong>.</p>
+      <a href="/" class="btn btn-primary">Buscar Livros</a>
+    </div>
+  <% } else { %>
+    <div class="books-grid">
+      <% favoritos.forEach(function(livro) { %>
+        <article class="book-card">
+          <a href="/livro/<%= livro.googleId %>" class="card-link">
+            <div class="card-cover">
+              <% if (livro.capa) { %>
+                <img src="<%= livro.capa %>" alt="Capa de <%= livro.titulo %>" loading="lazy"/>
+              <% } else { %>
+                <div class="no-cover">📖</div>
+              <% } %>
+              <span class="fav-badge">♥</span>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title"><%= livro.titulo %></h3>
+              <p class="card-author"><%= livro.autores.length > 0 ? livro.autores.join(', ') : 'Autor desconhecido' %></p>
+              <% if (livro.dataPublicacao) { %><span class="card-year"><%= livro.dataPublicacao.substring(0,4) %></span><% } %>
+            </div>
+          </a>
+          <form action="/favoritos/remover/<%= livro.googleId %>" method="POST">
+            <button type="submit" class="fav-btn fav-btn--remove btn btn-outline-danger">✕ Remover</button>
+          </form>
+        </article>
+      <% }) %>
+    </div>
+  <% } %>
+</main>
+
+<div id="toast" class="toast hidden"></div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,96 @@
+<%- include('partials/header', { title: livro.titulo + ' — BookFinder' }) %>
+
+<main class="main-content">
+  <div class="detail-back">
+    <a href="javascript:history.back()" class="back-link btn btn-link">← Voltar</a>
+  </div>
+
+  <div class="detail-layout">
+    <aside class="detail-cover-col">
+      <div class="detail-cover">
+        <% if (livro.capa) { %>
+          <img src="<%= livro.capa.replace('zoom=1', 'zoom=3') %>" alt="Capa de <%= livro.titulo %>"/>
+        <% } else { %>
+          <div class="detail-no-cover">📖</div>
+        <% } %>
+      </div>
+
+      <button
+        id="fav-btn"
+        class="fav-btn-large btn <%= isFavorito ? 'fav-btn--active' : '' %>"
+        data-id="<%= livro.googleId %>"
+        data-book="<%= JSON.stringify(livro) %>"
+      >
+        <% if (isFavorito) { %>
+          ♥ &nbsp;Salvo nos Favoritos
+        <% } else { %>
+          ♡ &nbsp;Salvar nos Favoritos
+        <% } %>
+      </button>
+
+      <% if (livro.previewLink) { %>
+        <a href="<%= livro.previewLink %>" target="_blank" class="preview-link btn btn-outline-secondary">📖 Prévia no Google Books</a>
+      <% } %>
+    </aside>
+
+    <div class="detail-info">
+      <% if (livro.categorias.length > 0) { %>
+        <div class="detail-tags">
+          <% livro.categorias.forEach(cat => { %>
+            <span class="tag"><%= cat %></span>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <h1 class="detail-title"><%= livro.titulo %></h1>
+
+      <% if (livro.autores.length > 0) { %>
+        <p class="detail-authors"><%= livro.autores.join(' · ') %></p>
+      <% } %>
+
+      <div class="detail-meta">
+        <% if (livro.dataPublicacao) { %>
+          <div class="meta-item">
+            <span class="meta-label">Publicação</span>
+            <span class="meta-value"><%= livro.dataPublicacao %></span>
+          </div>
+        <% } %>
+        <% if (livro.editora) { %>
+          <div class="meta-item">
+            <span class="meta-label">Editora</span>
+            <span class="meta-value"><%= livro.editora %></span>
+          </div>
+        <% } %>
+        <% if (livro.paginas) { %>
+          <div class="meta-item">
+            <span class="meta-label">Páginas</span>
+            <span class="meta-value"><%= livro.paginas %></span>
+          </div>
+        <% } %>
+        <% if (livro.isbn) { %>
+          <div class="meta-item">
+            <span class="meta-label">ISBN</span>
+            <span class="meta-value"><%= livro.isbn %></span>
+          </div>
+        <% } %>
+        <% if (livro.mediaRating) { %>
+          <div class="meta-item">
+            <span class="meta-label">Avaliação</span>
+            <span class="meta-value">⭐ <%= livro.mediaRating %>/5 (<%= livro.ratingsCount %> avaliações)</span>
+          </div>
+        <% } %>
+      </div>
+
+      <% if (livro.descricao) { %>
+        <div class="detail-desc">
+          <h2>Sinopse</h2>
+          <p><%= livro.descricao %></p>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</main>
+
+<div id="toast" class="toast hidden"></div>
+
+<%- include('partials/footer') %>

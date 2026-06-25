@@ -1,0 +1,91 @@
+<%- include('partials/header', { title: 'BookFinder — Buscar Livros' }) %>
+
+  <main class="main-content">
+    <section class="hero">
+      <h1 class="hero-title">Descubra seu<br /><em>próximo livro</em></h1>
+      <p class="hero-sub">Busque por título, autor ou ISBN. Salve seus favoritos.</p>
+
+      <form class="search-form" action="/" method="GET">
+        <div class="search-row">
+          <select name="tipo" class="search-select form-select">
+            <option value="intitle" <%=tipo==='intitle' ? 'selected' : '' %>>Título</option>
+            <option value="inauthor" <%=tipo==='inauthor' ? 'selected' : '' %>>Autor</option>
+            <option value="isbn" <%=tipo==='isbn' ? 'selected' : '' %>>ISBN</option>
+          </select>
+          <input type="text" name="q" class="search-input form-control"
+            placeholder="Ex: Dom Casmurro, Machado de Assis, 978..." value="<%= query %>" autocomplete="off" required />
+          <button type="submit" class="search-btn btn btn-primary">Buscar</button>
+        </div>
+      </form>
+    </section>
+
+    <% if (erro) { %>
+      <div class="alert alert-danger alert-error" role="alert">
+        <%= erro %>
+      </div>
+      <% } %>
+
+        <% if (semResultados) { %>
+          <div class="empty-state">
+            <div class="empty-icon">🔍</div>
+            <h2>Nenhum livro encontrado</h2>
+            <p>Não encontramos resultados para <strong>"<%= query %>"</strong>.<br />Tente buscar por outro título,
+              autor ou ISBN.</p>
+          </div>
+          <% } %>
+
+            <% if (livros.length> 0) { %>
+              <section class="results-section">
+                <div class="results-header">
+                  <p class="results-count">
+                    <%= livros.length %> livro<%= livros.length !==1 ? 's' : '' %> encontrado<%= livros.length !==1
+                          ? 's' : '' %> para "<%= query %>"
+                  </p>
+                </div>
+                <div class="books-grid">
+                  <% livros.forEach(function(livro) { %>
+                    <article class="book-card">
+                      <a href="/livro/<%= livro.googleId %>" class="card-link">
+                        <div class="card-cover">
+                          <% if (livro.capa) { %>
+                            <img src="<%= livro.capa %>" alt="Capa de <%= livro.titulo %>" loading="lazy" />
+                            <% } else { %>
+                              <div class="no-cover">📖</div>
+                              <% } %>
+                                <% if (favIds.includes(livro.googleId)) { %>
+                                  <span class="fav-badge">♥</span>
+                                  <% } %>
+                        </div>
+                        <div class="card-body">
+                          <h3 class="card-title">
+                            <%= livro.titulo %>
+                          </h3>
+                          <p class="card-author">
+                            <%= livro.autores.length> 0 ? livro.autores.join(', ') : 'Autor desconhecido' %>
+                          </p>
+                          <% if (livro.dataPublicacao) { %><span class="card-year">
+                              <%= livro.dataPublicacao.substring(0,4) %>
+                            </span>
+                            <% } %>
+                        </div>
+                      </a>
+                      <button class="fav-btn btn <%= favIds.includes(livro.googleId) ? 'fav-btn--active' : '' %>"
+                        data-id="<%= livro.googleId %>" data-book="<%= JSON.stringify(livro) %>">
+                        <% if (favIds.includes(livro.googleId)) { %>
+                          ♥ Salvo
+                          <% } else { %>
+                            ♡ Salvar
+                            <% } %>
+                      </button>
+                    </article>
+                    <% }) %>
+                </div>
+              </section>
+              <% } %>
+
+
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <%- include('partials/footer') %>
